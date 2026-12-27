@@ -3,15 +3,15 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://twiggy-genie.onrender.com/api/:path*"
+      "destination": "https://twiggy-genie-zhla.onrender.com/api/:path*"
     },
     {
       "source": "/mcp",
-      "destination": "https://twiggy-genie.onrender.com/mcp"
+      "destination": "https://twiggy-genie-zhla.onrender.com/mcp"
     },
     {
       "source": "/health",
-      "destination": "https://twiggy-genie.onrender.com/health"
+      "destination": "https://twiggy-genie-zhla.onrender.com/health"
     },
     {
       "source": "/(.*)",
