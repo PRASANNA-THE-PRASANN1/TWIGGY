@@ -1,0 +1,14 @@
+# Progress
+- [x] 0 Freeze
+- [x] 1 Scaffold/DB
+- [x] 2 Data
+- [x] 3 Auth
+- [x] 4 Search/ETA
+- [x] 5 Cart/Checkout
+- [x] 6 Orders/SSE
+- [x] 7 MCP
+- [x] 8 Agent (not yet run against live Gemini)
+- [x] 9 Frontend
+- [x] 10 Voice/Hinglish
+- [x] 11 Evals (runner ready; not yet run with live Gemini)
+- [ ] 12 Ship

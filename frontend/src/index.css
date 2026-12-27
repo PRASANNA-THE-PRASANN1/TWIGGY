@@ -1,0 +1,134 @@
+@import "tailwindcss";
+
+@theme {
+  /* ParaFit-inspired fresh emerald green & crisp white palette */
+  --color-cream: #F8FBF9;
+  --color-cream-soft: #F1F7F4;
+  --color-cream-deep: #E5EFE9;
+  --color-surface: #FFFFFF;
+  --color-sand: #D9E6DF;
+  --color-sand-strong: #C0D3C9;
+  --color-ink: #111815;
+  --color-ink-soft: #4C5952;
+  --color-ink-faint: #66756D;
+  --color-paprika: #007E50;
+  --color-paprika-dark: #00633F;
+  --color-paprika-soft: #E6F6EE;
+  --color-herb: #00925D;
+  --color-herb-dark: #006B44;
+  --color-herb-soft: #E6F6EE;
+  --color-mustard: #F0B429;
+  --color-mustard-ink: #6B4700;
+  --color-mustard-soft: #FEF6DF;
+  --color-error: #B3261E;
+  --color-error-soft: #FDF1F0;
+  --color-egg: #B57310;
+  --color-egg-soft: #FDF3E1;
+
+  --font-sans: "DM Sans", "Hind", system-ui, -apple-system, sans-serif;
+  --font-display: "Bricolage Grotesque", "DM Sans", "Hind", system-ui, sans-serif;
+
+  --shadow-card: 0 1px 2px rgb(17 24 21 / 0.04), 0 4px 14px rgb(17 24 21 / 0.04);
+  --shadow-lift: 0 8px 24px rgb(17 24 21 / 0.10);
+  --shadow-sheet: 0 -6px 28px rgb(17 24 21 / 0.14);
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--color-cream);
+}
+
+body {
+  @apply bg-cream text-ink font-sans antialiased overflow-x-hidden;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4 {
+  @apply font-display tracking-tight;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-paprika);
+  outline-offset: 2px;
+}
+
+button:not(:disabled),
+a[href],
+select:not(:disabled) {
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-paprika px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-paprika-dark active:bg-paprika-dark disabled:cursor-not-allowed disabled:opacity-45;
+  }
+  .btn-herb {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-herb px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-herb-dark disabled:cursor-not-allowed disabled:opacity-45;
+  }
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-sand-strong bg-surface px-3.5 py-2 text-sm font-medium text-ink transition-colors hover:bg-cream-soft disabled:cursor-not-allowed disabled:opacity-45;
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-ink-soft transition-colors hover:bg-cream-soft hover:text-ink disabled:cursor-not-allowed disabled:opacity-45;
+  }
+  .field {
+    @apply w-full rounded-xl border border-sand-strong bg-surface px-3.5 py-2.5 text-sm text-ink placeholder:text-ink-faint transition-colors focus:border-paprika focus:outline-none;
+  }
+  .surface-card {
+    @apply rounded-2xl border border-sand bg-surface shadow-[var(--shadow-card)];
+  }
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-sand bg-surface px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-sand-strong hover:bg-cream-soft;
+  }
+  .chip-active {
+    @apply border-ink bg-ink text-cream hover:border-ink hover:bg-ink;
+  }
+  .badge-herb {
+    @apply inline-flex items-center gap-1 rounded-full bg-herb-soft px-2.5 py-0.5 text-xs font-medium text-herb-dark;
+  }
+  .badge-mustard {
+    @apply inline-flex items-center gap-1 rounded-full bg-mustard-soft px-2.5 py-0.5 text-xs font-medium text-mustard-ink;
+  }
+  .badge-error {
+    @apply inline-flex items-center gap-1 rounded-full bg-error-soft px-2.5 py-0.5 text-xs font-medium text-error;
+  }
+  .alert-error {
+    @apply rounded-xl border border-error/25 border-l-4 border-l-error bg-error-soft px-3.5 py-2.5 text-sm text-error;
+  }
+  .alert-warn {
+    @apply rounded-xl border border-mustard/50 bg-mustard-soft px-3.5 py-2.5 text-sm text-mustard-ink;
+  }
+  .alert-safe {
+    @apply rounded-xl border border-herb/25 bg-herb-soft px-3.5 py-2.5 text-sm text-herb-dark;
+  }
+}
+
+/* Kitchen order ticket: perforated confirmation receipt used strictly where an order is committed. */
+.ticket {
+  @apply bg-surface px-5 py-5 tabular-nums;
+  mask:
+    radial-gradient(circle at 7px 0, transparent 4px, #000 4.5px) top / 14px 51% repeat-x,
+    radial-gradient(circle at 7px 100%, transparent 4px, #000 4.5px) bottom / 14px 51% repeat-x;
+}
+.ticket-wrap {
+  filter: drop-shadow(0 3px 10px rgb(32 37 30 / 0.12));
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
