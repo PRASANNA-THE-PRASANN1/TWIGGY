@@ -247,7 +247,7 @@ python evals/runner.py --base-url http://127.0.0.1:8000 --delay 7 --model gemini
 python evals/runner.py --base-url http://127.0.0.1:8000 --file evals/adversarial.json --out evals/results/adversarial --delay 6 --model gemini-3.1-flash-lite
 ```
 
-See [ARCHITECTURE.md](ARCHITECTURE.md), [docs/CONTRACTS.md](docs/CONTRACTS.md), and [docs/UI_REDESIGN_QA.md](docs/UI_REDESIGN_QA.md) for deep technical details.
+See [DEPLOYMENT.md](DEPLOYMENT.md) for free one-URL deployment (**Railway + Neon** or **Render + Neon + UptimeRobot** via the root `Dockerfile` and `render.yaml`), and see [ARCHITECTURE.md](ARCHITECTURE.md), [docs/CONTRACTS.md](docs/CONTRACTS.md), and [docs/UI_REDESIGN_QA.md](docs/UI_REDESIGN_QA.md) for deep technical details.
 
 ---
 

@@ -1,0 +1,34 @@
+# Render Blueprint (always-free backup deployment paired with Neon Free Postgres)
+# Remember to point a free uptime monitor (e.g. UptimeRobot) at /health every 10 minutes
+# to avoid Render's 15-minute free-tier sleep / cold start during evaluation.
+services:
+  - type: web
+    name: twiggy-genie
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        sync: false # Paste Neon PostgreSQL DIRECT connection URL
+      - key: JWT_SECRET
+        generateValue: true
+      - key: GEMINI_API_KEY
+        sync: false # Paste Google AI Studio key
+      - key: LLM_PROVIDER
+        value: gemini
+      - key: LLM_MODEL
+        value: gemini-3.1-flash-lite
+      - key: DEMO_TRACKING
+        value: "true"
+      - key: ENFORCE_OPEN_HOURS
+        value: "false"
+      - key: HIGH_VALUE_THRESHOLD
+        value: "2000"
+      - key: CONFIRMATION_TTL_SECONDS
+        value: "300"
+      - key: SEED_EXTENDED
+        value: "false" # Keep "false" for official 120/3,000 grading dataset
