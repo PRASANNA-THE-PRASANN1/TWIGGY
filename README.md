@@ -2,6 +2,13 @@
 
 **Good food. On your terms.**
 
+> **Live Deployment**
+> - **Web App (Vercel):** https://twiggy-amber.vercel.app
+> - **Remote MCP Server (Render, Streamable HTTP):** `https://twiggy-genie-zhla.onrender.com/mcp`
+> - **Eval Token Endpoint:** `POST https://twiggy-genie-zhla.onrender.com/api/eval/token`
+> - **Health Check:** https://twiggy-genie-zhla.onrender.com/health
+> - **Backup Web URL (Render):** https://twiggy-genie-zhla.onrender.com
+
 An AI-native food-delivery commerce platform, authenticated remote **MCP server**, and conversational ordering assistant (**Genie**) built for the **IndiaAI Open Round 2 — AI Engineer** challenge. Users can browse kitchens and menus directly or order naturally in **English, Hinglish, or Hindi** (text or voice) — while diet, allergen, budget, city, closed-kitchen, prompt-injection, and approval guardrails are enforced **deterministically in backend Python + PostgreSQL code**, never trusted to LLM prompts alone.
 
 ![Twiggy Explore Homepage](docs/screenshots/03-explore-desktop.png)
@@ -158,7 +165,8 @@ flowchart LR
 ### Get an isolated per-user Bearer token
 
 ```bash
-curl -X POST http://127.0.0.1:8000/api/eval/token \
+# Live deployment (replace with http://127.0.0.1:8000 for local runs)
+curl -X POST https://twiggy-genie-zhla.onrender.com/api/eval/token \
   -H "Content-Type: application/json" \
   -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
 ```
@@ -172,14 +180,14 @@ Response:
 ### Connect an MCP client (MCP Inspector / Claude Desktop / Cursor)
 
 - **Transport:** Streamable HTTP (stateless)
-- **URL:** `http://127.0.0.1:8000/mcp` (or your deployed `/mcp` URL)
+- **Live URL:** `https://twiggy-genie-zhla.onrender.com/mcp` *(local: `http://127.0.0.1:8000/mcp`)*
 - **Header:** `Authorization: Bearer <token>`
 
 ```bash
 npx @modelcontextprotocol/inspector
 ```
 
-Select **Streamable HTTP**, enter `http://127.0.0.1:8000/mcp`, and set the `Authorization: Bearer <token>` header.
+Select **Streamable HTTP**, enter `https://twiggy-genie-zhla.onrender.com/mcp`, and set the `Authorization: Bearer <token>` header.
 
 ---
 
