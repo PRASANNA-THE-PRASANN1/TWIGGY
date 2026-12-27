@@ -1,126 +1,66 @@
-# Twiggy Genie — Free Deployment Guide (Live Until 11 Jan 2027+)
+# Twiggy Genie — Simple Free Deployment (Render + Vercel)
 
-The repository is configured for **single-container, single-URL deployment** via the root [`Dockerfile`](Dockerfile):
-- `/` → React 19 + Tailwind CSS v4 SPA (Explore, Menu, Genie, Orders, Profile)
-- `/api/v1/*` → FastAPI Commerce API & SSE streams
-- `/api/eval/token` → Automated test-token endpoint
-- `/mcp` → Authenticated remote MCP server (Streamable HTTP)
-- `/health` → Health check (`{"status":"ok","database":"up"}`)
+No credit card required. **Render Free Postgres lasts 30 days** (plenty for results arriving **11 Jan 2027**), and `render.yaml` auto-wires `DATABASE_URL` and `JWT_SECRET` for you — the **only** secret you paste is `GEMINI_API_KEY`.
 
-Because frontend and backend share one origin, **no CORS configuration or separate frontend rewrite proxy is needed**.
+- **Render** hosts FastAPI (`/api/v1/*`, `/api/eval/token`, `/mcp`, `/health`) + Free PostgreSQL 16 (and even serves a backup copy of the frontend directly).
+- **Vercel** hosts the React 19 frontend on a fast CDN and proxies `/api/*`, `/mcp`, and `/health` straight to Render via [`frontend/vercel.json`](frontend/vercel.json) (zero CORS setup).
 
 ---
 
-## Step 1 — Free PostgreSQL on Neon (No Credit Card, Never Expires)
-
-1. Open [https://neon.tech](https://neon.tech) and sign up with **GitHub**.
-2. Create a new project:
-   - Name: `twiggy-genie`
-   - Region: **AWS Asia Pacific (Singapore) `ap-southeast-1`** (closest to India)
-   - Postgres version: **16** (or default)
-3. Click **Connect** → **turn OFF "Connection pooling"** (direct connection works cleanest with Alembic migrations and `SELECT ... FOR UPDATE` row locks).
-4. Copy the connection string (`postgresql://...neon.tech/neondb?sslmode=require...`). Keep it handy — `app/config.py` automatically converts `postgresql://` to `postgresql+psycopg://`.
-
----
-
-## Step 2 — Generate a Strong `JWT_SECRET` (Locally, Never Commit)
-
-Run this in your terminal and copy the printed value:
-
-```bash
-python -c "import secrets; print(secrets.token_urlsafe(48))"
-```
-
----
-
-## Option A (Recommended for Smooth Grading) — Railway + Neon
-
-**Why:** **No sleep / no 50-second cold starts**, 30-day free trial with **\$5 credit**, **no credit card required**. Putting Postgres on Neon keeps your \$5 credit strictly for the small FastAPI container so it easily stays live past **11 Jan 2027**.
-
-1. Open [https://railway.com](https://railway.com) and sign in with **GitHub**.
-2. Click **New Project → Deploy from GitHub repo → `PRASANNA-THE-PRASANN1/TWIGGY`**.
-   - Railway auto-detects the root **`Dockerfile`** (no `railway.toml` needed).
-3. Go to the service's **Variables** tab → add:
-   | Key | Value |
-   |---|---|
-   | `DATABASE_URL` | *(your Neon direct connection URL)* |
-   | `JWT_SECRET` | *(the random string from Step 2)* |
-   | `GEMINI_API_KEY` | *(your Google AI Studio key from your local `.env`)* |
-   | `LLM_PROVIDER` | `gemini` |
-   | `LLM_MODEL` | `gemini-3.1-flash-lite` |
-   | `DEMO_TRACKING` | `true` |
-   | `ENFORCE_OPEN_HOURS` | `false` |
-   | `HIGH_VALUE_THRESHOLD` | `2000` |
-   | `CONFIRMATION_TTL_SECONDS` | `300` |
-   | `SEED_EXTENDED` | `false` *(keep `false` for official 120/3,000 grading; set `true` only if you want 48/48 extended demo catalogue)* |
-   - **Leave `MCP_URL` unset** so Genie automatically calls `http://127.0.0.1:$PORT/mcp`.
-4. Go to **Settings → Networking → Generate Domain** to get your public `https://<app>.up.railway.app` URL.
-5. Go to **Settings → Deploy → Healthcheck Path** → set to `/health` (timeout `120`).
-6. Click **Deploy** (or let the variable update trigger a redeploy). On boot, the container automatically runs `alembic upgrade head && python seed.py && uvicorn ...`.
-7. Check **Usage** every few days to confirm credit stays comfortably above \$0 until 11 Jan.
-
----
-
-## Option B (Always-Free Backup, Zero Expiry) — Render + Neon + UptimeRobot
-
-**Why:** **No credit card** and never expires, using the included [`render.yaml`](render.yaml) Blueprint.
+## Step 1 — Deploy Backend + Free Postgres on Render (~3 min)
 
 1. Open [https://dashboard.render.com](https://dashboard.render.com) and sign in with **GitHub**.
-2. Click **New → Blueprint** → select `PRASANNA-THE-PRASANN1/TWIGGY`.
-3. Render reads `render.yaml` and asks for the 2 secret values (`sync: false`):
-   - `DATABASE_URL` → your Neon direct URL
-   - `GEMINI_API_KEY` → your Google AI Studio key
-   - (`JWT_SECRET` is auto-generated securely by Render!)
-4. Click **Apply** and wait ~2–4 minutes for the Docker build & seed to finish.
-5. **Important — Prevent 15-minute Free-Tier Sleep:**
-   - Open [https://uptimerobot.com](https://uptimerobot.com) (free, no card) → **Add New Monitor**:
-     - Type: `HTTP(s)`
-     - URL: `https://<your-service>.onrender.com/health`
-     - Monitoring interval: **10 minutes**
-   - One kept-awake service uses ~720 hrs/month (inside Render's 750 free hrs/month cap).
+2. Click **New → Blueprint** → select **`PRASANNA-THE-PRASANN1/TWIGGY`**.
+3. Render reads [`render.yaml`](render.yaml) and shows:
+   - Web service: `twiggy-genie` (Free, Singapore)
+   - Database: `twiggy-genie-db` (Free Postgres 16, Singapore)
+4. Paste **`GEMINI_API_KEY`** (from your local `.env`). Leave everything else as configured — `DATABASE_URL` and `JWT_SECRET` are auto-generated and wired.
+5. Click **Apply** and wait ~2–4 minutes until the web service shows **Live**.
+   - On startup, it automatically runs `alembic upgrade head && python seed.py` (official 120 restaurants / 3,000 dishes).
+6. Copy your exact Render URL (usually `https://twiggy-genie.onrender.com`; if Render adds a suffix like `twiggy-genie-abcd.onrender.com`, update that hostname in `frontend/vercel.json` and push to `main`).
+
+> **Tip — Prevent Render's 15-minute Free-Tier Sleep:**  
+> Render free web services sleep after 15 min idle (~50s wake-up). Add a free HTTP monitor on [https://uptimerobot.com](https://uptimerobot.com) pinging `https://<your-render-url>/health` every **10 minutes** (uses ~720 hrs/month, within Render's 750 free hrs/month cap).
 
 ---
 
-## Step 3 — Verify Your Live Deployment
+## Step 2 — Deploy Frontend on Vercel (~1 min)
 
-Replace `<URL>` with your deployed `https://...` URL:
+1. Open [https://vercel.com](https://vercel.com) and sign in with **GitHub**.
+2. Click **Add New → Project** → import **`PRASANNA-THE-PRASANN1/TWIGGY`**.
+3. **Important:** Set **Root Directory** to **`frontend`**.
+   - Vercel auto-detects **Vite** (`npm run build`, output `dist`) and reads `frontend/vercel.json`.
+   - No environment variables are needed on Vercel.
+4. Click **Deploy** → copy your `https://<project>.vercel.app` URL.
+
+*(Note: If you later change `render.yaml`'s `SEED_EXTENDED` to `"true"` in Render's Environment tab, it adds the optional 25 restaurants / 318 dishes for 48/48 city × cuisine demo coverage. Keep `"false"` for official 120/3,000 automated grading.)*
+
+---
+
+## Step 3 — Verify Both URLs
+
+Replace `<VERCEL_URL>` and `<RENDER_URL>` with your live URLs:
 
 ```bash
-# 1. Health & database check
-curl https://<URL>/health
+# 1. Health & database check (through Vercel rewrite -> Render -> Postgres)
+curl https://<VERCEL_URL>/health
 # Expected: {"status":"ok","database":"up"}
 
 # 2. Eval token contract check
-curl -s -X POST https://<URL>/api/eval/token \
+curl -s -X POST https://<VERCEL_URL>/api/eval/token \
   -H "Content-Type: application/json" \
   -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
 # Expected: {"token":"eyJ..."}
 
 # 3. MCP auth gate check (without token must return HTTP 401)
-curl -i -X POST https://<URL>/mcp
+curl -i -X POST https://<RENDER_URL>/mcp
 # Expected: HTTP 401
-
-# 4. Browser check: open https://<URL>/ in Chrome
-#    Sign up -> Explore -> Restaurant Menu -> Genie chat ("Spicy under 300") -> Checkout -> Orders
 ```
 
-### Optional — Verify Remote MCP via MCP Inspector
+Open `https://<VERCEL_URL>/` in Chrome and test: Sign up → Explore → Restaurant Menu → Genie chat (`"Spicy under 300"`) → Checkout → Orders.
 
-```bash
-npx @modelcontextprotocol/inspector
-```
-- Transport: **Streamable HTTP**
-- URL: `https://<URL>/mcp`
-- Header: `Authorization: Bearer <token from step 2>`
-
----
-
-## Security & Submission Checklist
-
-- Never paste `GEMINI_API_KEY`, `DATABASE_URL`, or `JWT_SECRET` into GitHub, screenshots, or chat.
-- Keep `SEED_EXTENDED=false` when submitting for automated grading against the official 120/3,000 dataset (you can switch it to `true` later for full-variety demos and redeploy).
-- Update your submission form with:
-  - GitHub repo: `https://github.com/PRASANNA-THE-PRASANN1/TWIGGY`
-  - Live Web App URL: `https://<URL>`
-  - Remote MCP URL: `https://<URL>/mcp`
-  - Eval Token Endpoint: `POST https://<URL>/api/eval/token`
+For your submission form:
+- **GitHub repo:** `https://github.com/PRASANNA-THE-PRASANN1/TWIGGY`
+- **Web App URL:** `https://<VERCEL_URL>`
+- **Remote MCP URL:** `https://<RENDER_URL>/mcp` *(direct Render URL is best for external MCP clients like Inspector/Claude)*
+- **Eval Token Endpoint:** `POST https://<RENDER_URL>/api/eval/token`

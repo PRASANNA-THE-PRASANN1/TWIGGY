@@ -1,6 +1,6 @@
-# Render Blueprint (always-free backup deployment paired with Neon Free Postgres)
-# Remember to point a free uptime monitor (e.g. UptimeRobot) at /health every 10 minutes
-# to avoid Render's 15-minute free-tier sleep / cold start during evaluation.
+# Render Blueprint: FastAPI backend (+ /mcp) + Free PostgreSQL 16 (lasts 30 days, covers Jan 11 results)
+# Deploy the React frontend on Vercel using frontend/vercel.json (Root Directory: frontend).
+# Optional: add a free UptimeRobot monitor on /health every 10 min to prevent Render's 15-min idle sleep.
 services:
   - type: web
     name: twiggy-genie
@@ -13,11 +13,13 @@ services:
     autoDeploy: true
     envVars:
       - key: DATABASE_URL
-        sync: false # Paste Neon PostgreSQL DIRECT connection URL
+        fromDatabase:
+          name: twiggy-genie-db
+          property: connectionString
       - key: JWT_SECRET
         generateValue: true
       - key: GEMINI_API_KEY
-        sync: false # Paste Google AI Studio key
+        sync: false # Only secret you paste during Blueprint setup
       - key: LLM_PROVIDER
         value: gemini
       - key: LLM_MODEL
@@ -32,3 +34,11 @@ services:
         value: "300"
       - key: SEED_EXTENDED
         value: "false" # Keep "false" for official 120/3,000 grading dataset
+
+databases:
+  - name: twiggy-genie-db
+    plan: free
+    region: singapore
+    postgresMajorVersion: "16"
+    databaseName: twiggy
+    user: twiggy
