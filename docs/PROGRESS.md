@@ -7,8 +7,8 @@
 - [x] 5 Cart/Checkout
 - [x] 6 Orders/SSE
 - [x] 7 MCP
-- [x] 8 Agent (not yet run against live Gemini)
+- [x] 8 Agent (live Gemini `gemini-3.1-flash-lite` verified)
 - [x] 9 Frontend
 - [x] 10 Voice/Hinglish
-- [x] 11 Evals (runner ready; not yet run with live Gemini)
-- [ ] 12 Ship
+- [x] 11 Evals (40/40 supplied + 11/11 adversarial run on official 120/3,000 dataset)
+- [x] 12 Ship (live on Vercel + Render; see `DEPLOYMENT.md` for Render free Postgres expiry migration)

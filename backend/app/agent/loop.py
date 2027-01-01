@@ -34,13 +34,14 @@ CART_EDITS = frozenset({"add_to_cart", "update_cart_item", "remove_from_cart",
                         "replace_cart_item"})
 
 # Whole-message matches only, so "yes but make it two" never places an order.
+# Ambiguous single-letter, filler, past-tense, and objectless tokens (e.g. "y", "yeah", "yep",
+# "confirmed", "go ahead", "ha", "han", "kar do", "kardo", "कर दो") are intentionally excluded.
 APPROVALS = frozenset({
-    "yes", "y", "yes please", "yeah", "yep", "confirm", "confirmed", "confirm order",
-    "confirm the order", "place order", "place the order", "place it", "yes place it",
-    "yes place the order", "yes confirm", "go ahead", "yes go ahead", "ok place it",
-    "ok confirm", "haan", "ha", "han", "haan ji", "haanji", "ji haan", "haan kar do",
-    "kar do", "kardo", "order kar do", "haan order kar do", "confirm kar do",
-    "place kar do", "haa", "हाँ", "हां", "जी हाँ", "जी हां", "हाँ कर दो", "हां कर दो", "कर दो",
+    "yes", "yes please", "confirm", "confirm order", "confirm the order", "place order",
+    "place the order", "place it", "yes place it", "yes place the order", "yes confirm",
+    "yes go ahead", "ok place it", "ok confirm", "haan", "haa", "haan ji", "haanji",
+    "ji haan", "haan kar do", "order kar do", "haan order kar do", "confirm kar do",
+    "place kar do", "हाँ", "हां", "जी हाँ", "जी हां", "हाँ कर दो", "हां कर दो",
     "ऑर्डर कर दो", "कन्फर्म", "कन्फर्म करो",
 })
 REJECTIONS = frozenset({

@@ -51,6 +51,10 @@ def test_spa_serving_caches_assets_and_blocks_traversal_and_api_shadowing(tmp_pa
 
 
 def test_health_and_api_mcp_routes_not_shadowed(client):
-    assert client.get("/health").status_code == 200
+    health = client.get("/health")
+    assert health.status_code == 200
+    assert health.headers["x-content-type-options"] == "nosniff"
+    assert health.headers["x-frame-options"] == "DENY"
+    assert health.headers["referrer-policy"] == "no-referrer"
     assert client.get("/api/v1/does-not-exist").status_code == 404
     assert client.post("/mcp").status_code == 401

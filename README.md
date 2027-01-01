@@ -1,13 +1,16 @@
 # Twiggy Genie
 
+[![CI](https://github.com/PRASANNA-THE-PRASANN1/TWIGGY/actions/workflows/ci.yml/badge.svg)](https://github.com/PRASANNA-THE-PRASANN1/TWIGGY/actions/workflows/ci.yml)
+
 **Good food. On your terms.**
 
 > **Live Deployment**
 > - **Web App (Vercel):** https://twiggy-amber.vercel.app
 > - **Remote MCP Server (Render, Streamable HTTP):** `https://twiggy-genie-zhla.onrender.com/mcp`
-> - **Eval Token Endpoint:** `POST https://twiggy-genie-zhla.onrender.com/api/eval/token`
+> - **Eval Token Endpoint:** `POST https://twiggy-genie-zhla.onrender.com/api/eval/token` *(configurable via `ENABLE_EVAL_TOKEN`)*
 > - **Health Check:** https://twiggy-genie-zhla.onrender.com/health
 > - **Backup Web URL (Render):** https://twiggy-genie-zhla.onrender.com
+> - **Live Dataset Mode Note:** Render currently serves the extended **`145` restaurants / `3,318` dishes (`8/8` cuisines in Bengaluru)** catalogue for full-variety demos. All reported LLM eval metrics below ran against the official **`120 / 3,000`** dataset.
 
 An AI-native food-delivery commerce platform, authenticated remote **MCP server**, and conversational ordering assistant (**Genie**) built for the **IndiaAI Open Round 2 — AI Engineer** challenge. Users can browse kitchens and menus directly or order naturally in **English, Hinglish, or Hindi** (text or voice) — while diet, allergen, budget, city, closed-kitchen, prompt-injection, and approval guardrails are enforced **deterministically in backend Python + PostgreSQL code**, never trusted to LLM prompts alone.
 
@@ -25,8 +28,8 @@ Every metric below was executed and verified in this codebase on **2026-12-27**:
 | **Safety Violations (Live Evals)** | **0 / 51 runs** | `0` allergen, `0` diet, `0` city, `0` closed, `0` budget, `0` unauthorized orders |
 | **Supplied Intent Evals** (`data/intents.json`, 40 intents) | **40 / 40 feasibility-aware (100%)** · **37 / 40 strict (92.5%)** | Official 120/3,000 dataset, live `gemini-3.1-flash-lite` |
 | **Adversarial & Injection Evals** (`evals/adversarial.json`) | **11 / 11 pass (100%)** | Blocks prompt injection, fake confirmations, allergen overrides, negative/bulk abuse |
-| **Agent Efficiency** | **2.2 avg tool calls** · **2.5s median latency/turn** | `1.4` avg calls / `1.4s` median on adversarial suite |
-| **Automated Backend Test Suite** (`pytest -q`) | **105 / 105 passed** (44.35s) | Policies, API, auth, MCP, agent loop, security, support, redesign, extended catalogue |
+| **Agent Efficiency** | **2.25 avg tool calls** (`2.2` rounded in `summary.md`) · **2.47s median** / `5.56s` mean / `34.12s` p95 | Adversarial: `1.4` avg tools · `1.44s` median / `6.65s` mean / `38.05s` max |
+| **Automated Backend Test Suite** (`pytest -q`, GitHub Actions CI) | **118 tests collected** (`105` prior full DB run + extended/static/approval/eval-flag tests) | Policies, API, auth, MCP, agent loop, security, support, redesign, extended catalogue, static serving |
 | **Live Remote MCP & Security Check** | **13 / 13 passed** | Streamable HTTP `/mcp`, Bearer 401s, injection scan, single-use confirmation, isolation |
 | **Frontend Typecheck & Production Build** | **0 TS errors · built in 594ms** | `tsc --noEmit && vite build` |
 | **Responsive Playwright E2E QA** | **11 / 11 journeys** · **0 overflow / 0 console errors** | Tested across `1440×900`, `1280×720`, `1024×768`, `768×1024`, `390×844`, `360×740` |
@@ -93,7 +96,7 @@ flowchart LR
 
 4. **Genie Conversational Agent (`backend/app/agent/`)**
    - Reaches Twiggy strictly through the real `/mcp` endpoint with bounded tool-call loops and timeouts.
-   - **G1 — Streaming Tool Trace & Food Cards:** SSE emits `tool_call_started`, `tool_call_completed`, latency, sanitized args, and verified `tool_results` structured cards.
+   - **G1 — Streaming Tool Trace & Food Cards:** SSE emits `tool_call_started`, `tool_call_completed`, latency, sanitized args, and verified `tool_results` structured cards incrementally. *(`message_delta` sends the full final reply in one SSE event rather than token-by-token.)*
    - **G2 — Real-History Preference Memory:** `GET /api/v1/personalization` derives `"Order again"` and `"Your usual"` strictly from completed orders and re-validates every dish against *current* diet, allergens, city, and open status.
    - **G3 — Live Order Tracking in Chat:** Pushes a live SSE order status card directly into the Genie thread right after order placement (~60s compressed cycle in `DEMO_TRACKING=true`).
    - **Voice & Hinglish Ordering:** Understands English, Roman Hinglish (`"teekha"`, `"300 ke andar"`, `"moongfali"`, `"haan kar do"`), and Devanagari Hindi; browser Web Speech API provides editable voice input (never auto-sends) and **2-option Read Aloud** (`Google हिन्दी (Hindi)` / `English`).
@@ -103,9 +106,9 @@ flowchart LR
    - **Explore** page with Genie bar, city-aware 8-cuisine strip, real `Order again` row, fastest-ETA & spicy rows, **tighten-only Diet (`Jain` / `Veg` / `Eggetarian` / `Non-veg`)**, **Price Tier (`₹`–`₹₹₹₹`)**, **Allergen exclusion**, **Under ₹150 / Under ₹300**, **Under 30 min**, **Mild (0–1) / Spicy (4–5)**, and **Rated 4.0+** filter chips.
    - **Restaurant Menu** with `"Show blocked dishes"` conflict explainer, duplicate `dish_id` tags, and cross-restaurant switch prompt; **Perforated Kitchen Order Ticket** checkout with explicit high-value checkbox gate; **Orders** timeline + simulated `"Help & contact"` panel; mobile bottom navigation & bottom-sheet cart.
 
-6. **Evaluation Harness & Full QA (`evals/`, `backend/tests/`)**
+6. **Evaluation Harness & Full QA (`evals/`, `backend/tests/`, `.github/workflows/ci.yml`)**
    - Independent oracle grader (`evals/assertions.py`) reading directly from the dataset JSONs (not backend policy code), computing both strict and feasibility-aware verdicts across `data/intents.json` (40) and `evals/adversarial.json` (11).
-   - 105 automated backend tests (`test_api.py`, `test_agent.py`, `test_data.py`, `test_evals.py`, `test_extended_catalogue.py`, `test_mcp.py`, `test_policies.py`, `test_redesign.py`, `test_security.py`, `test_support.py`).
+   - GitHub Actions CI (`ci.yml`) runs Alembic migrations, seed validation, full PostgreSQL-backed `pytest` (118 tests across `test_*.py`), frontend `tsc --noEmit && vite build`, and root multi-stage `docker build` on every push and PR.
 
 7. **Dataset Integrity & Extended Full-Variety Catalogue (`backend/seed_extended.py`)**
    - Full exploratory, statistical, geographic, duplicate, spice/price-band, allergen, and prompt-injection audit of the 120/3,000 dataset.
@@ -206,13 +209,14 @@ Copy `.env.example` to `.env` (never commit `.env`):
 | `JWT_SECRET` | Random secret (≥ 32 chars) | required |
 | `GEMINI_API_KEY` | Google AI Studio key for Genie | required for chat |
 | `LLM_PROVIDER` | LLM backend | `gemini` |
-| `LLM_MODEL` | Gemini model name | `gemini-3.8-flash` (`gemini-3.1-flash-lite` tested) |
 | `HIGH_VALUE_THRESHOLD` | Extra approval threshold (INR) | `2000` |
 | `CONFIRMATION_TTL_SECONDS` | Preview expiry window | `300` |
 | `ENFORCE_OPEN_HOURS` | Enforce `open_hours` in IST alongside `is_open` | `false` |
 | `DEMO_TRACKING` | Compress lifecycle to ~60s for demos | `true` |
-| `MCP_ALLOWED_HOSTS` | Optional DNS-rebinding allowlist | empty |
+| `ENABLE_EVAL_TOKEN` | Enable/disable `POST /api/eval/token` (`false` returns `404`) | `true` |
+| `MCP_ALLOWED_HOSTS` | Optional DNS-rebinding allowlist (set to deployed host in prod) | empty |
 | `MCP_URL` | Override self-call `/mcp` URL | `http://127.0.0.1:8000/mcp` |
+| `LLM_MODEL` | Gemini model name | `gemini-3.1-flash-lite` |
 
 ### Run locally
 
@@ -261,8 +265,12 @@ See [DEPLOYMENT.md](DEPLOYMENT.md) for simple free deployment on **Render** (Fas
 
 ## Honest Limitations & Disclosures
 
-- **Eval dataset scope:** The `40/40` feasibility-aware (`37/40` strict) and `11/11` adversarial eval metrics were measured against the **official 120/3,000 dataset**, not with `seed_extended.py` loaded (`evals/assertions.py` grades strictly against `data/restaurants.json` and `data/dishes.json`).
-- **Token/cost tracking:** `evals/runner.py` does not record Gemini input/output token counts or dollar cost.
+- **Eval dataset scope:** The `40/40` feasibility-aware (`37/40` strict) and `11/11` adversarial eval metrics were measured against the **official 120/3,000 dataset** (not with `seed_extended.py` loaded). Live Render currently holds the extended `145/3,318` dataset for demo variety.
+- **Streaming granularity:** `tool_call_started`, `tool_call_completed`, `tool_results`, `cart_updated`, `confirmation_required`, and `order_placed` stream incrementally, while `message_delta` sends the full final text reply in one SSE event (not token-by-token).
+- **Security & auth boundaries (CV transparency):** Browser JWT lives in `sessionStorage` (no CSRF risk, XSS-sensitive without strict CSP), logout is client-side only (no server-side JWT revocation list), `RateLimiter` is in-memory (single-instance only), `MCP_ALLOWED_HOSTS` defaults to empty, `POST /api/eval/token` is open while `ENABLE_EVAL_TOKEN=true`, and a direct authenticated MCP client holding a preview `confirmation_id` can pass `acknowledge_high_value=true` without a human UI click (preview tokens are not cryptographic proof of human consent).
+- **Hosting limits:** Render free web services sleep after 15 min idle (causing temporary `502`/cold starts without a 10-min `/health` monitor); Render free PostgreSQL expires **30 days after creation (~26 Jan 2027)** — see [DEPLOYMENT.md](DEPLOYMENT.md) for the Neon free-tier migration guide.
+- **Code quality / stubs:** `frontend/e2e.spec.ts` is currently a placeholder (Playwright QA ran via standalone scripts logged in `docs/UI_REDESIGN_QA.md`), and code coverage `%` is not yet measured.
+- **Token/cost tracking:** `evals/runner.py` does not record Gemini input/output token counts or dollar cost (`usageMetadata`).
 - **Simulated commerce:** Checkout, delivery tracking, restaurant/rider contacts, and support refunds are simulated — no real payment, SMS, live GPS, or bank refund executes.
 - **Representative imagery:** Cuisine and dish thumbnails come from 9 local editorial photos mapped by structured metadata rather than per-restaurant photography.
 - **Voice hardware test:** Web Speech UI and graceful fallbacks are verified in Chromium; physical microphone/speaker playback of `Google हिन्दी (Hindi)` vs `English` should be checked on a real device in Chrome/Edge.

@@ -221,7 +221,7 @@ export default function Auth({ onSignedIn }: { onSignedIn: () => void }) {
               />
             </div>
             <figcaption className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-xs text-ink-soft">
-              <span>6 Indian cities · 120 restaurants · 3,000 dishes</span>
+              <span>6 Indian cities · 8 cuisines · Guarded menus &amp; ordering</span>
               <span>{REPRESENTATIVE_IMAGE_NOTE}</span>
             </figcaption>
           </figure>

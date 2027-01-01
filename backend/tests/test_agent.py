@@ -164,6 +164,9 @@ def test_limits_failures_and_isolation(url, llm, monkeypatch):
 @pytest.mark.parametrize("message,approves", [
     ("YES.", True), ("confirm order", True), ("haan kar do", True), ("हाँ", True),
     ("haan do kar do", False), ("yes but no peanuts", False), ("ok", False), ("order do", False),
+    # Ambiguous tokens removed to prevent accidental order placement:
+    ("y", False), ("yeah", False), ("yep", False), ("confirmed", False), ("go ahead", False),
+    ("ha", False), ("han", False), ("kar do", False), ("kardo", False), ("कर दो", False),
 ])
 def test_approval_phrases(message, approves):
     assert (normalize(message) in APPROVALS) is approves

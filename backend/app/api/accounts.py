@@ -6,6 +6,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.auth import (create_token, current_user_id, hash_password, limiter, verify_password)
+from app.config import get_settings
 from app.db import get_db
 from app.errors import AppError
 from app.models import Profile, User
@@ -55,6 +56,8 @@ def login(body: LoginIn, request: Request, db: Session = Depends(get_db)):
 @router.post("/api/eval/token")
 def eval_token(body: EvalTokenIn, request: Request, db: Session = Depends(get_db)):
     """Fresh, unprivileged, isolated user on every call."""
+    if not get_settings().enable_eval_token:
+        raise AppError("NOT_FOUND", "Not found.")
     limiter.check(f"eval:{_client(request)}", 120)
     return {"token": _create_user(db, User(is_eval=True), body)}
 

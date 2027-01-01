@@ -64,3 +64,19 @@ For your submission form:
 - **Web App URL:** `https://<VERCEL_URL>`
 - **Remote MCP URL:** `https://<RENDER_URL>/mcp` *(direct Render URL is best for external MCP clients like Inspector/Claude)*
 - **Eval Token Endpoint:** `POST https://<RENDER_URL>/api/eval/token`
+
+---
+
+## Database Expiry Migration: Render Free Postgres → Neon Free Postgres (Before ~26 Jan 2027)
+
+Render Free PostgreSQL (`twiggy-genie-db`, created `2026-12-27`) expires **30 days after creation (~26 Jan 2027)** and is deleted after a 14-day grace period. To keep Twiggy Genie live indefinitely for **₹0 / no credit card** (e.g., on your CV and portfolio):
+
+1. Open [https://neon.tech](https://neon.tech) → sign in with GitHub → create project `twiggy-genie` in **AWS Singapore (`ap-southeast-1`)**, Postgres **16**.
+2. Click **Connect** → turn **OFF "Connection pooling"** (direct URL works cleanest with Alembic and `SELECT ... FOR UPDATE`). Copy the `postgresql://...neon.tech/...` URL.
+3. In Render Dashboard → `twiggy-genie` → **Environment**:
+   - Replace `DATABASE_URL` with the Neon direct URL (if Blueprint auto-sync prevents overriding `fromDatabase`, first remove the `fromDatabase` block + `databases:` block in `render.yaml`, push to `main`, then set `DATABASE_URL` in Render Environment — **do NOT remove `databases:` before Neon is ready!**).
+   - *(Optional after grading ends on 11 Jan)* Set `ENABLE_EVAL_TOKEN=false` to turn off anonymous eval-account creation.
+   - *(Optional)* Set `MCP_ALLOWED_HOSTS=twiggy-genie-zhla.onrender.com` to enable DNS-rebinding Host/Origin protection on `/mcp`.
+4. Redeploy Render — startup automatically runs `alembic upgrade head && python seed.py` (and `seed_extended.py` if `SEED_EXTENDED=true`).
+5. Verify `https://twiggy-amber.vercel.app/health` returns `{"status":"ok","database":"up"}` and run one signup/search smoke test.
+6. Keep **UptimeRobot** pinging `https://twiggy-genie-zhla.onrender.com/health` every **10 minutes** to prevent Render's 15-minute idle sleep (observed cold start causes temporary `502` on the first proxied Vercel hit until Render wakes up).

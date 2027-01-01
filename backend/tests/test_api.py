@@ -33,6 +33,13 @@ def test_eval_token_creates_isolated_users(client):
     assert (a["diet"], a["budget"], b["diet"], b["budget"]) == ("eggetarian", 900, "veg", 500)
 
 
+def test_eval_token_can_be_disabled(client, monkeypatch):
+    monkeypatch.setattr(get_settings(), "enable_eval_token", False)
+    res = client.post("/api/eval/token", json=PROFILE)
+    assert res.status_code == 404
+    assert res.json()["error"]["code"] == "NOT_FOUND"
+
+
 def test_signup_login_and_duplicate(client):
     assert client.post("/api/v1/auth/signup", json=ACCOUNT).status_code == 201
     dup = client.post("/api/v1/auth/signup", json={**ACCOUNT, "email": "A@Example.com"})

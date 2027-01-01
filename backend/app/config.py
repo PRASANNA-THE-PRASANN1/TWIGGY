@@ -15,10 +15,11 @@ class Settings(BaseSettings):
     high_value_threshold: int = Field(2000, gt=0)
     enforce_open_hours: bool = False
     demo_tracking: bool = True
+    enable_eval_token: bool = True  # set false post-evaluation to disable anonymous user creation
     mcp_allowed_hosts: str = ""  # comma separated; empty disables the Host check
     mcp_url: str = ""  # where Genie reaches /mcp; defaults to this process
     llm_provider: str = "gemini"
-    llm_model: str = "gemini-3.8-flash"
+    llm_model: str = "gemini-3.1-flash-lite"
     gemini_api_key: SecretStr = SecretStr("")
     llm_timeout_seconds: float = Field(30, gt=0)
     agent_timeout_seconds: float = Field(90, gt=0)
